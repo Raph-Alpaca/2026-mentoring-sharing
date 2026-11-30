@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>우리들의 실험 노트</title>
+  <script>
+    // 모드 정하기
+    // - 그냥 열면 발표 모드
+    // - 휴대폰처럼 좁거나 손가락으로 쓰는 화면은 방향키가 없으므로 복습 모드
+    // - 주소 뒤에 ?mode=present 또는 ?mode=review 를 붙이면 언제나 그 모드
+    // - 노트북에서 파일로 바로 열면(file:) 창 크기와 상관없이 발표 모드
+    (function () {
+      var asked = new URLSearchParams(location.search).get("mode");
+      var isFile = location.protocol === "file:";
+      var phoneLike = !isFile && window.matchMedia &&
+        (matchMedia("(max-width: 799px)").matches || matchMedia("(pointer: coarse)").matches);
+      var mode = asked === "present" || asked === "review" ? asked : (phoneLike ? "review" : "present");
+      document.documentElement.className = mode + (isFile ? "" : " hosted");
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage" id="stage">
+
+    <!-- ================= 여는 장면 ================= -->
+
+    <!-- 표지 -->
+    <section class="scene cover" id="cover" data-part="0" data-label="표지" data-rail="off">
+      <div class="cover-head">
+        <p class="cover-event">
+          <span data-bind="talk.event"></span>
+          <span class="cover-track" data-bind="talk.track" data-hide-empty="talk.track"></span>
+        </p>
+        <dl class="cover-meta">
+          <div data-hide-empty="talk.date"><dt>일시</dt><dd data-bind="talk.date"></dd></div>
+          <div data-hide-empty="talk.time"><dt>시간</dt><dd data-bind="talk.time"></dd></div>
+          <div data-hide-empty="talk.room"><dt>장소</dt><dd data-bind="talk.room"></dd></div>
+        </dl>
+      </div>
+      <div class="cover-main">
+        <h1 class="cover-title" data-bind="talk.title" data-split=":" data-fit="124,72,480"></h1>
+      </div>
+      <p class="cover-speaker">
+        <strong data-bind="talk.speaker"></strong>
+        <span data-hide-empty="talk.org">(<span data-bind="talk.org"></span>)</span>
+      </p>
+      <ol class="parts-band present-only" data-parts-band></ol>
+      <aside class="notes">
+        <p>단축키: ← → 이동, F 전체 화면, N 메모 표시/숨김, 숫자 1~4 각 부의 첫 장면, Home·End 처음·끝.</p>
+        <p>인사: 신규 선생님 두 분과 6주 동안 '우리들의 실험 노트'라는 작은 앱으로 멘토링을 했습니다. 오늘은 앱 자랑보다, 그 안에 쌓인 사례 이야기를 나누려 합니다.</p>
+      </aside>
+    </section>
+
+    <!-- 강사 소개 -->
+    <section class="scene std speaker" id="speaker" data-part="0" data-label="강사 소개">
+      <figure class="speaker-photo">
+        <img src="img/alpaca-t.jpg" alt="알파카쌤 캐릭터: 흰 가운에 넥타이를 맨 알파카">
+      </figure>
+      <div class="speaker-body">
+        <p class="kicker">강사 소개</p>
+        <h2 class="speaker-name"><span data-bind="talk.speaker"></span><span class="sticker">알파카쌤</span></h2>
+        <p class="speaker-org" data-bind="talk.org" data-hide-empty="talk.org"></p>
+        <ul class="dash-list">
+          <li>2025 AI·SW 인재정책 유공 과학기술정보통신부장관표창</li>
+          <li>「서울과학교육」 정기 간행물 기획 및 편집위원</li>
+          <li>2024 ~ 서울시교육청 과학선도교원 및 AI 선도교사</li>
+          <li>과학실험 및 안전, AI 및 디지털 활용 연수 강사</li>
+        </ul>
+      </div>
+      <aside class="notes">
+        <p>저는 거원중학교에서 과학을 가르치는 조승호, 알파카쌤입니다. 이번 신규(저경력)교사 멘토링에서 과학 멘토를 맡았습니다.</p>
+      </aside>
+    </section>
+
+    <!-- 오늘의 순서 -->
+    <section class="scene agenda" id="agenda" data-part="0" data-label="오늘의 순서">
+      <h2 class="scene-title">오늘의 순서</h2>
+      <p class="lead review-only">네 부분으로 나누어 이야기합니다. 칸을 누르면 해당 부로 이동합니다.</p>
+      <div class="agenda-grid" data-agenda></div>
+      <aside class="notes">
+        <p>가장 길게 이야기할 곳은 3부, 실제 사례입니다. 1·2부는 왜 이런 방식을 썼는지와 화면을 짧게 보여 드립니다.</p>
+      </aside>
+    </section>
+
+    <!-- ================= 1부 혼자 안던 고민 ================= -->
+
+    <section class="scene field-scene part-open" id="p1-open" data-part="1" data-label="한 줄 소개">
+      <header class="open-head" data-part-head></header>
+      <p class="open-line">
+        <span class="open-not">만남은 세 번이었지만,</span>
+        <strong>고민은 그 사이 매일 생겼습니다</strong>
+      </p>
+      <p class="open-from">2026 신규(저경력)교사 역량강화 멘토링, 과학 멘토 1명과 멘티 2명</p>
+      <p class="para review-only">신규 과학 선생님은 수업, 생활지도, 업무 고민을 혼자 끌어안기 쉽습니다. 대면 멘토링만으로는 그때그때 생긴 고민이 기록으로 남지 않았습니다.</p>
+      <aside class="notes">
+        <p>신규 선생님의 고민은 만나는 날에 맞춰 생기지 않습니다. 월요일 3교시에 생기고, 종례 뒤에 생깁니다.</p>
+        <p>만나는 날에는 "그때 뭐였더라" 하고 떠올리다 끝나기 쉬웠습니다. 대화는 남는데 기록은 남지 않았습니다.</p>
+      </aside>
+    </section>
+
+    <section class="scene std flow" id="p1-flow" data-part="1" data-label="우리 멘토링의 흐름">
+      <h2 class="scene-title">세 번의 만남, 그 사이 6주</h2>
+      <p class="lead">만남과 만남 사이를 앱의 기록이 이었습니다</p>
+      <ol class="flow-steps">
+        <li><span class="flow-n">1<small>회차</small></span><strong>비대면 협의</strong><span class="flow-d">9. 2. 서로 소개하고 고민을 들었습니다</span></li>
+        <li><span class="flow-n">2<small>회차</small></span><strong>대면 간담회</strong><span class="flow-d">9. 18. 실험과 생활지도 고민을 나누고 앱을 소개했습니다</span></li>
+        <li data-tone="3"><span class="flow-n">6<small>주</small></span><strong>앱에 기록</strong><span class="flow-d">9월 중순~10월, 사례 7건과 피드백 10건</span></li>
+        <li><span class="flow-n">3<small>회차</small></span><strong>대면 사례 나눔</strong><span class="flow-d">10. 26. 쌓인 기록을 펼쳐 놓고 이야기했습니다</span></li>
+      </ol>
+      <ul class="flow-groups present-only">
+        <li style="--span: 2"><strong>만나서 시작</strong><span>고민을 듣고 방식을 정했습니다</span></li>
+        <li style="--span: 1"><strong>사이를 기록으로</strong><span>만나지 않는 동안</span></li>
+        <li style="--span: 1"><strong>기록으로 마무리</strong><span>쌓인 사례를 함께</span></li>
+      </ul>
+      <p class="para review-only">1회차는 Zoom으로 운영 계획을 정했고, 2회차 대면 간담회에서 멘토가 만든 사례 공유 앱을 소개했습니다. 그 뒤 6주 동안 멘티가 수업과 생활지도 사례를 올리고 서로 피드백했으며, 3회차에는 그 기록을 바탕으로 사례를 나눴습니다.</p>
+      <aside class="notes">
+        <p>세 번의 만남은 결과보고서의 일정 그대로입니다. 색이 옅은 칸이 만남이 없던 6주입니다.</p>
+        <p>2회차에 앱을 소개하면서 "만남과 만남 사이에 사례를 올려 서로 피드백하자"고 합의했습니다.</p>
+      </aside>
+    </section>
+
+    <section class="scene std statement" id="p1-key" data-part="1" data-label="한 문장 소개">
+      <p class="kicker">그래서 만든 것</p>
+      <h2 class="statement-line">세 사람이 실제 사례를 올리고 서로 피드백하는 비공개 기록장</h2>
+      <p class="statement-note">이름은 '우리들의 실험 노트'. 실험 노트처럼 상황과 대응, 고민을 적고, 서로의 노트에 의견을 남깁니다.</p>
+      <aside class="notes">
+        <p>한 문장으로 소개하면: 멘토 1명과 멘티 2명이 6주 동안 실제 사례를 올리고 서로 피드백하며 성장 과정을 남긴 비공개 사례 기록장입니다.</p>
+        <p>메시지는 "앱을 만들었다"가 아니라 "기록이 쌓이니 멘토링이 대화에서 성장 자료로 바뀌었다"입니다.</p>
+      </aside>
+    </section>
+
+    <!-- ================= 2부 실험 노트 둘러보기 ================= -->
+
+    <section class="scene field-scene part-open" id="p2-open" data-part="2" data-label="한 줄 소개">
+      <header class="open-head" data-part-head></header>
+      <p class="open-sub">앱이 하는 일은 세 가지입니다</p>
+      <ul class="open-points dash-list">
+        <li>쓰기: 5분이면 채우는 세 칸 양식</li>
+        <li>답하기: 서로의 사례에 피드백</li>
+        <li>다시 보기: 모아 보기와 성찰 노트</li>
+      </ul>
+      <p class="open-from">이어지는 화면은 실제 앱을 바탕으로 이름과 글을 가린 것입니다</p>
+      <aside class="notes">
+        <p>기능을 늘리기보다, 신규 선생님이 부담 없이 쓰고 서로 답할 수 있는 것만 남겼습니다.</p>
+      </aside>
+    </section>
+
+    <!-- 쓰기와 피드백: 앱 화면을 다시 그린 것 (내용은 사례 ①을 줄인 것) -->
+    <section class="scene std mock-scene" id="p2-write" data-part="2" data-label="쓰기와 피드백">
+      <div class="title-row">
+        <h2 class="scene-title">쓰고, 답합니다</h2>
+        <p class="lead">세 칸을 채우면 사례 하나가 됩니다</p>
+      </div>
+      <div class="mock-grid">
+        <article class="mock app-card">
+          <p class="sticker">사례 쓰기</p>
+          <div class="mock-field"><span class="mock-label">제목</span><span class="mock-input">1학년 힘의 작용 수업</span></div>
+          <div class="mock-field"><span class="mock-label">카테고리</span>
+            <span class="mock-chips"><span class="chip is-on" data-cat="수업">수업/평가</span><span class="chip">생활지도</span><span class="chip">업무</span><span class="chip">기타</span></span>
+          </div>
+          <div class="mock-field"><span class="mock-label">상황</span><span class="mock-input">용수철 컬링 뒤, 학생들이 활동을 놀이로만 기억함</span></div>
+          <div class="mock-field"><span class="mock-label">내가 한 대응</span><span class="mock-input">활동 속 원리를 가상 상황 질문으로 정리함</span></div>
+          <div class="mock-field"><span class="mock-label">고민되는 점</span><span class="mock-input">활동과 개념이 따로 놀지 않으려면?</span></div>
+          <p class="mock-hint">학생 이름 대신 A학생, B학생으로 써 주세요</p>
+        </article>
+        <span class="mock-arrow" aria-hidden="true"></span>
+        <article class="mock app-card">
+          <p class="sticker">피드백</p>
+          <p class="mock-case"><span class="chip" data-cat="수업">수업/평가</span><strong>1학년 힘의 작용 수업</strong></p>
+          <div class="mock-reply app-card is-dashed"><span class="mock-label">멘토</span><span>활동 앞뒤에 '예상하기'와 '설명하기'를 넣어 보세요</span></div>
+          <div class="mock-reply app-card is-dashed"><span class="mock-label">멘티 A</span><span>활동 중간에 이 과정의 목적을 학생이 답하게 해요</span></div>
+          <div class="mock-send"><span class="mock-input is-empty">자유롭게 의견을 남겨 주세요</span><span class="mock-btn">남기기</span></div>
+        </article>
+      </div>
+      <p class="mock-note">실제 화면을 바탕으로 다시 그렸습니다. 내용은 3부의 사례 ①을 줄인 것입니다.</p>
+      <p class="para review-only">사례 양식은 상황, 내가 한 대응, 고민되는 점 세 칸입니다. 5분이면 쓸 수 있는 양이고, 학생은 A학생, B학생으로 쓰도록 안내합니다. 올라온 사례에는 멘토와 다른 멘티가 자유롭게 피드백을 남깁니다.</p>
+      <aside class="notes">
+        <p>양식은 일부러 세 칸만 두었습니다. 길게 쓰라고 하면 쓰지 않게 됩니다. 5분이면 쓰는 양입니다.</p>
+        <p>학생 이름은 쓰지 않습니다. 양식에 A학생, B학생으로 쓰라는 안내가 늘 보입니다.</p>
+        <p>피드백은 멘토만 다는 것이 아닙니다. 멘티끼리도 답할 수 있게 열어 두었고, 실제로 10건 중 4건이 멘티끼리 주고받은 피드백이었습니다.</p>
+      </aside>
+    </section>
+
+    <!-- 실제 화면 넘겨 보기 (이메일, 멘티 이름, 글 본문은 가린 사본) -->
+    <section class="scene std gallery" id="p2-screens" data-part="2" data-label="실제 화면" data-gallery>
+      <h2 class="scene-title">실제 화면</h2>
+      <p class="para review-only">이메일, 멘티 이름, 글 본문은 가린 화면입니다. 그림을 누르면 크게 보입니다.</p>
+      <button type="button" class="gal-view" aria-label="이 그림 크게 보기"><img alt=""></button>
+      <div class="gal-info">
+        <p class="gal-count"><span class="gal-n">1</span> / <span class="gal-total"></span></p>
+        <p class="gal-caption"></p>
+        <div class="gal-nav">
+          <button type="button" class="gal-prev">이전 장</button>
+          <button type="button" class="gal-next">다음 장</button>
+        </div>
+      </div>
+      <ol class="gal-thumbs">
+        <li data-src="img/app-login.png" data-caption="로그인: 초대받은 세 사람만 들어옵니다. 계정은 관리자가 만듭니다"></li>
+        <li data-src="img/app-home.png" data-caption="홈: 사람마다 사례와 피드백 수, 아래에는 아직 피드백을 기다리는 사례"></li>
+        <li data-src="img/app-feedback.png" data-caption="우리의 피드백: 그동안 오간 피드백 10개를 사람별로 모아 봅니다"></li>
+        <li data-src="img/app-summary.png" data-caption="기록 모아 보기: 주차별 사례와 피드백 수"></li>
+        <li data-src="img/app-category.png" data-caption="기록 모아 보기: 카테고리별 분포와 시간순 기록"></li>
+      </ol>
+      <a class="btn gal-open" data-href="links.app">실험 노트 앱 열기</a>
+      <aside class="notes">
+        <p>↑ ↓ 키로 그림을 넘깁니다. 그림을 누르면 크게 보입니다.</p>
+        <p>홈 화면 아래 "아직 피드백을 기다려요" 목록 덕분에 답을 받지 못한 사례가 남지 않았습니다. 지금은 0건입니다.</p>
+        <p>앱을 직접 보여 드리려면 오른쪽 아래 단추로 새 탭에서 엽니다. 미리 로그인해 둡니다.</p>
+      </aside>
+    </section>
+
+    <!-- 성찰 노트: 순서 + 바로 가기 -->
+    <section class="scene std route-scene" id="p2-reflect" data-part="2" data-label="성찰 노트">
+      <div class="route-main">
+        <h2 class="scene-title">성찰 노트</h2>
+        <ol class="route">
+          <li><span class="num route-n">1</span><div><strong>멘토가 성찰 노트를 엽니다</strong><p>홈 화면의 '성찰 노트 열기'를 켜면 세 사람 모두 쓸 수 있습니다.</p></div></li>
+          <li><span class="num route-n">2</span><div><strong>내 기록을 다시 읽습니다</strong><p>6주 동안 쓴 사례와 받은 피드백을 처음부터 봅니다.</p></div></li>
+          <li><span class="num route-n">3</span><div><strong>소감을 남깁니다</strong><p>두 번째 대면 만남(10. 26.)에서 함께 열어 보며 씁니다.</p></div></li>
+        </ol>
+      </div>
+      <div class="route-links has-shot">
+        <button type="button" class="zoomable" data-zoom="img/app-home.png" data-caption="홈 화면: 오른쪽의 '성찰 노트 열기'를 켜면 성찰 노트가 열립니다 (이름은 가림)">
+          <img src="img/app-home-top.png" alt="홈 화면 위쪽의 성찰 노트 단추와 성찰 노트 열기 칸">
+        </button>
+        <p class="shot-cap">홈 화면의 '성찰 노트'와 '성찰 노트 열기'</p>
+        <a class="btn" data-href="links.app">실험 노트 앱 열기</a>
+      </div>
+      <p class="para review-only">성찰 노트는 멘토링을 마무리할 때 여는 기능입니다. 자기 기록을 다시 보며 쓰는 소감이라, 6주 동안 무엇이 달라졌는지 스스로 확인하게 됩니다.</p>
+      <aside class="notes">
+        <p>성찰 노트는 처음부터 열어 두지 않았습니다. 기록이 어느 정도 쌓인 뒤, 마지막 대면 만남에서 함께 열었습니다.</p>
+        <p>4부에서 성찰 노트에 남은 한 줄을 소개합니다.</p>
+      </aside>
+    </section>
+
+    <!-- ================= 3부 사례로 본 6주 ================= -->
+
+    <section class="scene field-scene part-open" id="p3-open" data-part="3" data-label="한 줄 소개">
+      <header class="open-head" data-part-head></header>
+      <p class="open-line">
+        <span class="open-not">고민을 글로 남기자,</span>
+        <strong>답이 모이고 서로에게 배웠습니다</strong>
+      </p>
+      <p class="open-from">사례 7건, 피드백 10건 (멘토 6건, 멘티끼리 4건)</p>
+      <aside class="notes">
+        <p>오늘 가장 길게 나눌 부분입니다. 먼저 6주 동안 오간 말을 한눈에 보고, 사례 세 가지를 자세히 들여다봅니다.</p>
+      </aside>
+    </section>
+
+    <!-- 워드 클라우드: words.js 의 낱말로 extras.js 가 그린다 -->
+    <section class="scene std wordcloud" id="p3-cloud" data-part="3" data-label="워드 클라우드">
+      <div class="title-row">
+        <h2 class="scene-title">6주 동안 오간 말</h2>
+        <p class="lead">사례와 피드백에서 많이 나온 학교 이야기 낱말 20개</p>
+      </div>
+      <div class="cloud-wrap">
+        <div class="cloud-col">
+          <div class="cloud-box" data-wordcloud="20"></div>
+          <ul class="cloud-legend">
+            <li data-cat="수업">수업</li>
+            <li data-cat="생활지도">생활지도</li>
+            <li data-cat="공통">공통</li>
+          </ul>
+        </div>
+        <aside class="cloud-rank app-card">
+          <p class="sticker">가장 많이 나온 말</p>
+          <ol class="rank-list" data-word-rank="5"></ol>
+          <p class="rank-note">사례 7건, 피드백 10건 전체에서 센 횟수</p>
+        </aside>
+      </div>
+      <p class="para review-only">비슷한 낱말은 하나로 합쳤습니다. 예를 들어 '실험'에는 실험과 관찰을, '기준'에는 기준·규칙·일관을, '공유와 협력'에는 학년부장·상담 선생님·동료·공유·협력·연계를 묶었습니다. 어디에나 나오는 '학생'과, 한 사례에 몰려 있던 '멘토링'은 뺐습니다. 글자가 클수록 많이 나온 낱말입니다.</p>
+      <aside class="notes">
+        <p>가장 크게 보이는 말은 활동, 수업, 생활지도, 고민입니다. 신규 선생님들의 고민이 수업 활동과 생활지도 두 갈래로 모였다는 뜻입니다.</p>
+        <p>눈여겨볼 말은 '공유와 협력'과 '기준'입니다. 다음 장면에서 이 말들이 고민 글과 피드백 글 중 어디에서 나왔는지 보여 드립니다.</p>
+        <p>낱말 묶는 법: 비슷한 말은 합치고, '학생'(101회)과 '멘토링'은 뺐습니다. 화면에는 많이 나온 20개만 두었습니다.</p>
+      </aside>
+    </section>
+
+    <!-- 고민의 말, 답의 말: 사례 글과 피드백 글에서 나온 횟수를 양쪽 막대로 (extras.js) -->
+    <section class="scene std compare" id="p3-words" data-part="3" data-label="고민의 말, 답의 말">
+      <div class="title-row">
+        <h2 class="scene-title">고민에는 없던 말이 답에서 나왔습니다</h2>
+      </div>
+      <div class="compare-wrap app-card">
+        <p class="compare-head"><span class="sticker">사례 글에서</span><span></span><span class="sticker">피드백 글에서</span></p>
+        <ol class="compare-list" data-word-compare="공유와 협력,실험,기준,담임,경험"></ol>
+        <p class="compare-sub">반대로, 사례 글에 더 많았던 말</p>
+        <ol class="compare-list" data-word-compare="고민,시각 자료"></ol>
+      </div>
+      <p class="compare-note">피드백 글은 사례 글보다 2.2배 깁니다. 그 차이를 감안해도 한쪽에 크게 몰린 낱말만 골랐습니다.</p>
+      <p class="para review-only">'공유와 협력'(학년부장, 상담 선생님, 동료와 나누기)은 사례 글에 1번, 피드백 글에 21번 나왔습니다. 혼자 안고 있던 고민에 "함께 나누라"는 답이 돌아온 셈입니다. 반대로 '고민'과 '시각 자료'는 사례 글에 더 많이 나왔습니다.</p>
+      <aside class="notes">
+        <p>왼쪽이 멘티가 쓴 사례 글, 오른쪽이 피드백 글에서 나온 횟수입니다.</p>
+        <p>'공유와 협력'은 1번 대 21번입니다. 신규 선생님은 혼자 해결하려 했고, 답에는 "학년부장, 상담 선생님과 나누세요"가 반복해서 나왔습니다. '기준', '경험'도 마찬가지입니다.</p>
+        <p>아래 두 줄은 반대입니다. '고민'과 '시각 자료'는 사례 글에 더 많았습니다. 영상, 시뮬레이션처럼 방법은 이미 많이 쓰고 있었고, 필요한 것은 방법보다 기준과 함께할 사람이었습니다.</p>
+        <p>정직하게 덧붙이면, 피드백 글이 2.2배 길어서 대부분 낱말이 피드백 쪽에 더 많이 나옵니다. 그래서 차이가 아주 큰 낱말만 골랐습니다.</p>
+      </aside>
+    </section>
+
+    <!-- 사례 하나: 고민 → 피드백 → 배움 -->
+    <section class="scene std case" id="p3-case1" data-part="3" data-label="사례 ① 힘의 작용">
+      <header class="case-head">
+        <p class="case-tag"><span class="sticker">사례 ①</span><span class="chip" data-cat="수업">수업/평가</span><span class="case-where">1학년 힘의 작용</span></p>
+        <h2 class="scene-title">활동은 놀이, 이론은 수업이 되었어요</h2>
+      </header>
+      <div class="case-grid">
+        <article class="case-ask app-card">
+          <p class="sticker">멘티 B의 고민</p>
+          <p class="case-text">용수철 컬링으로 탄성력과 마찰력을 배웠는데, 학생들은 활동을 놀이로만 기억합니다</p>
+        </article>
+        <div class="case-answers">
+          <article class="case-reply app-card is-dashed">
+            <p class="case-who">멘토의 피드백</p>
+            <p class="case-text">활동 앞에 '예상하기', 뒤에 '설명하기'를 넣는 POE로 앞뒤를 설계합니다</p>
+          </article>
+          <article class="case-reply app-card is-dashed">
+            <p class="case-who">멘티 A의 피드백</p>
+            <p class="case-text">활동 중간에 "이 과정은 무엇을 알아보려는 걸까?"를 학생이 답하게 합니다</p>
+          </article>
+        </div>
+      </div>
+      <p class="case-learn"><span class="sticker">정리된 배움</span><strong>재미는 살리고, 활동 앞뒤의 짧은 예상과 설명으로 개념에 잇습니다</strong></p>
+      <p class="para review-only">멘토는 "모든 활동이 수업과 촘촘하게 이어질 필요는 없다, 과학 시간이 즐겁다는 경험도 수업 설계의 일부"라는 말도 덧붙였습니다. 같은 고민에 멘토와 동료 멘티가 서로 다른 각도의 답을 남긴 사례입니다.</p>
+      <aside class="notes">
+        <p>이 사례는 멘토와 동료 멘티가 모두 답을 단 사례입니다. 멘토는 활동의 앞뒤를, 멘티 A는 활동 중간을 이야기했습니다. 두 답이 합쳐져 '앞·중간·뒤' 설계가 되었습니다.</p>
+        <p>멘토가 덧붙인 말: 모든 활동을 개념과 연결해야 한다는 부담은 내려놓아도 된다. 과학 시간이 즐겁다는 경험도 수업 설계의 하나다.</p>
+      </aside>
+    </section>
+
+    <section class="scene std case" id="p3-case2" data-part="3" data-label="사례 ② 장난 지도 기준">
+      <header class="case-head">
+        <p class="case-tag"><span class="sticker">사례 ②</span><span class="chip" data-cat="생활지도">생활지도</span><span class="case-where">학급 장난 지도</span></p>
+        <h2 class="scene-title">같은 장난에 다르게 반응해도 될까요</h2>
+      </header>
+      <div class="case-grid">
+        <article class="case-ask app-card">
+          <p class="sticker">멘티 B의 고민</p>
+          <p class="case-text">친한 사이의 장난은 웃고 넘기다가도 어떤 때는 지도합니다. 기준이 흔들려 보일까 걱정입니다</p>
+        </article>
+        <div class="case-answers">
+          <article class="case-reply app-card is-dashed">
+            <p class="case-who">멘토의 피드백</p>
+            <p class="case-text">기준은 같고 대응의 강도만 다른 것입니다. 그 기준을 학생들에게 꺼내 알려 주세요</p>
+          </article>
+          <article class="case-reply app-card is-dashed">
+            <p class="case-who">멘티 A의 피드백</p>
+            <p class="case-text">저는 몸을 쓰는 장난은 친분과 상관없이 지도한다는 기준을 세웠어요</p>
+          </article>
+        </div>
+      </div>
+      <p class="case-learn"><span class="sticker">정리된 배움</span><strong>기준은 일관되게, 대응은 상황에 맞게. 기준은 학생과 함께 나눕니다</strong></p>
+      <p class="para review-only">멘토는 "같은 감기라도 증상에 따라 처방이 다르지만, 의사가 일관성이 없다고 하지는 않는다"는 비유를 들었습니다. 상대가 싫어하는지, 다칠 위험이 있는지, 그만하라고 한 뒤에도 계속하는지 같은 기준을 조회 시간에 한 번 정리해 주면, 이후 지도에 학생들이 납득한다는 답이었습니다.</p>
+      <aside class="notes">
+        <p>멘토의 비유: 같은 감기라도 체질과 증상에 따라 처방이 다릅니다. 그렇다고 의사가 일관성이 없다고 하지는 않습니다. "열이 이 정도면 약을 쓴다"는 기준은 같으니까요.</p>
+        <p>기준의 예: 상대가 싫어하는지, 다칠 위험이 있는지, 그만하라고 한 뒤에도 계속하는지. 이것을 학생들에게 한 번 정리해서 알려 주면 "어제는 넘어갔는데 오늘은 왜요?"가 줄어듭니다.</p>
+        <p>멘티 A는 자기 기준을 나눠 주었습니다. 동료 멘티의 답은 멘토의 답과 다른 무게로 다가갑니다.</p>
+      </aside>
+    </section>
+
+    <section class="scene std case" id="p3-case3" data-part="3" data-label="사례 ③ 소화계">
+      <header class="case-head">
+        <p class="case-tag"><span class="sticker">사례 ③</span><span class="chip" data-cat="수업">수업/평가</span><span class="case-where">2학년 동물과 에너지</span></p>
+        <h2 class="scene-title">외울 것이 너무 많은 단원</h2>
+      </header>
+      <div class="case-grid">
+        <article class="case-ask app-card">
+          <p class="sticker">멘티 A의 고민</p>
+          <p class="case-text">영상, 시뮬레이션, 퀴즈를 다 써도 소화계는 외울 것이 많습니다. 이걸로 충분할까요?</p>
+        </article>
+        <div class="case-answers">
+          <article class="case-reply app-card is-dashed">
+            <p class="case-who">멘토의 피드백</p>
+            <p class="case-text">충분합니다. 수업 첫머리에 흐름을 판서하고, 단원 끝에 한 장으로 정리하게 해 보세요</p>
+          </article>
+          <article class="case-reply app-card is-dashed">
+            <p class="case-who">멘티 B의 피드백</p>
+            <p class="case-text">같은 단원을 하는데, 침의 소화 실험으로 직접 색을 본 반응은 헷갈리지 않더라고요</p>
+          </article>
+        </div>
+      </div>
+      <p class="case-learn"><span class="sticker">정리된 배움</span><strong>흐름은 판서로 잡고, 실험은 대체 시료로 안전하게 합니다</strong></p>
+      <p class="para review-only">멘토는 지금 쓰는 방법이 이미 충분하다고 먼저 안심시킨 뒤, 지난 시간과 이번 시간의 흐름을 짧게 판서하는 방법을 나눴습니다. 또 최근 실험 안전 지침에서는 침이나 혈액을 쓰는 실험을 지양하도록 권하므로, 아밀레이스 같은 소화효소나 혈액 대용 시료를 쓰면 같은 실험을 안전하게 할 수 있다고 덧붙였습니다.</p>
+      <aside class="notes">
+        <p>멘토는 답하기 전에 집에서 중2 교과서를 다시 펼쳐 읽었습니다. "처음 보는 학생 입장에서는 정말 아찔하다"는 공감에서 답을 시작했습니다.</p>
+        <p>안전 이야기: 교과서에는 침의 소화 작용 실험이 실려 있지만, 최근 실험 안전 지침은 침과 혈액 실험을 지양하도록 권합니다. 아밀레이스 같은 소화효소를 과학사에서 사서 쓰면 됩니다.</p>
+        <p>같은 단원을 하던 멘티 B가 실제 해 본 결과를 나눈 점도 의미가 있습니다.</p>
+      </aside>
+    </section>
+
+    <section class="scene std list-scene" id="p3-more" data-part="3" data-label="그 밖의 사례">
+      <div class="title-row">
+        <h2 class="scene-title">그 밖의 사례</h2>
+        <p class="lead">고민과 답을 한 줄씩</p>
+      </div>
+      <ol class="row-list">
+        <li><strong>추상적인 유전 개념</strong><span>시뮬레이션, 체세포 분열 표현 활동</span></li>
+        <li><strong>교우 관계로 힘든 학생</strong><span>학년부장, 상담 선생님과 공유하고 누가기록으로</span></li>
+        <li><strong>특정 교과 시간의 수업 태도</strong><span>교과 교사가 먼저 지도, 담임은 필요할 때 협력</span></li>
+        <li><strong>사제 멘토링 일정 변경</strong><span>사정은 존중하되, 제때 알리는 책임도 함께</span></li>
+      </ol>
+      <p class="list-more">유전 사례는 멘토가 앱 사용법을 보여 주려고 먼저 올린 예시입니다.</p>
+      <aside class="notes">
+        <p>교우 관계 사례는 학생 사정이 민감해 한 줄로만 소개합니다. 핵심은 담임 혼자 안고 있지 말고 학년부장, 상담 선생님과 공유하라는 것, 그리고 상담 내용을 누가기록으로 남겨 두면 함께 지원할 때 도움이 된다는 것이었습니다.</p>
+        <p>수업 태도 사례: 모든 교과 시간의 문제를 담임이 혼자 짊어질 필요는 없다는 답이었습니다.</p>
+      </aside>
+    </section>
+
+    <!-- ================= 4부 기록이 남긴 것 ================= -->
+
+    <section class="scene field-scene part-open" id="p4-open" data-part="4" data-label="한 줄 소개">
+      <header class="open-head" data-part-head></header>
+      <p class="open-sub">6주가 끝나고 남은 것</p>
+      <ul class="open-points dash-list">
+        <li>숫자: 주차별로 쌓인 기록</li>
+        <li>소감: 성찰 노트의 한 줄</li>
+        <li>다음: 다른 교과와 학교로</li>
+      </ul>
+      <p class="open-from">기록 모아 보기 화면의 숫자를 그대로 옮겼습니다</p>
+      <aside class="notes">
+        <p>마지막 부분입니다. 6주가 끝나고 무엇이 남았는지, 숫자와 소감, 그리고 다른 학교에서 쓰는 방법 순서로 보여 드립니다.</p>
+      </aside>
+    </section>
+
+    <!-- 숫자로 본 6주: 큰 숫자 + 주차별 막대 -->
+    <section class="scene std stats" id="p4-numbers" data-part="4" data-label="숫자로 본 6주">
+      <h2 class="scene-title">숫자로 본 6주</h2>
+      <div class="stats-grid">
+        <ul class="stat-tiles">
+          <li class="app-card"><strong>7<small>건</small></strong><span>올라온 사례</span></li>
+          <li class="app-card"><strong>10<small>건</small></strong><span>오간 피드백</span></li>
+          <li class="app-card"><strong>4<small>건</small></strong><span>멘티끼리 주고받은 피드백</span></li>
+        </ul>
+        <figure class="week-chart app-card">
+          <figcaption><span class="sticker">주차별 활동</span><span class="week-legend"><i class="is-case"></i>사례 <i class="is-fb"></i>피드백</span></figcaption>
+          <ol class="week-bars">
+            <li><span class="wb is-case" style="--v: 3"><b>3</b></span><span class="wb is-fb" style="--v: 2"><b>2</b></span><em>1주</em></li>
+            <li><span class="wb is-case" style="--v: 0"><b>0</b></span><span class="wb is-fb" style="--v: 1"><b>1</b></span><em>2주</em></li>
+            <li><span class="wb is-case" style="--v: 2"><b>2</b></span><span class="wb is-fb" style="--v: 5"><b>5</b></span><em>3주</em></li>
+            <li><span class="wb is-case" style="--v: 0"><b>0</b></span><span class="wb is-fb" style="--v: 0"><b>0</b></span><em>4주</em></li>
+            <li><span class="wb is-case" style="--v: 2"><b>2</b></span><span class="wb is-fb" style="--v: 1"><b>1</b></span><em>5주</em></li>
+            <li><span class="wb is-case" style="--v: 0"><b>0</b></span><span class="wb is-fb" style="--v: 1"><b>1</b></span><em>6주</em></li>
+          </ol>
+          <p class="week-cats">카테고리: 수업/평가 3, 생활지도 3, 기타 1</p>
+        </figure>
+      </div>
+      <p class="para review-only">사례 7건 가운데 1건은 멘토가 올린 예시입니다. 피드백 10건은 멘토가 6건, 멘티끼리 4건을 주고받았습니다. 피드백은 3주차에 5건으로 가장 많았고, 4주차에는 기록이 없었습니다.</p>
+      <aside class="notes">
+        <p>사례 7건 중 1건은 멘토가 사용법을 보여 주려고 올린 예시입니다. 멘티 두 분이 3건씩 올렸습니다.</p>
+        <p>피드백 10건 중 4건은 멘티끼리 주고받았습니다. 멘토만 답하는 구조가 아니었다는 점이 가장 반가운 숫자입니다.</p>
+        <p>4주차는 0건입니다. 기록이 없는 주가 있었지만, 그다음 주에 다시 이어졌습니다.</p>
+      </aside>
+    </section>
+
+    <!-- 성찰 한 줄: data.js 의 quotes -->
+    <section class="scene std quotes" id="p4-quote" data-part="4" data-label="성찰 한 줄">
+      <h2 class="scene-title">성찰 노트에 남은 한 줄</h2>
+      <div class="quote-grid">
+        <blockquote class="app-card">
+          <p class="sticker">멘티의 소감</p>
+          <p class="quote-text" data-bind="quotes.mentee"></p>
+        </blockquote>
+        <blockquote class="app-card">
+          <p class="sticker">멘토가 다시 배운 것</p>
+          <p class="quote-text" data-bind="quotes.mentor"></p>
+        </blockquote>
+      </div>
+      <aside class="notes">
+        <p>성찰 노트에서 고른 한 줄을 읽어 드립니다.</p>
+      </aside>
+    </section>
+
+    <!-- 안전과 개인정보: 그림 없는 카드 2×2 -->
+    <section class="scene std cards" id="p4-safe" data-part="4" data-label="안전과 개인정보">
+      <h2 class="scene-title">안심하고 쓰도록</h2>
+      <div class="card-grid" style="--cols: 2">
+        <article class="card"><div class="card-body"><p class="card-top"><strong>초대받은 세 사람만</strong></p><p class="card-desc">회원가입이 없습니다. 계정은 관리자가 만들어 드립니다.</p></div></article>
+        <article class="card"><div class="card-body"><p class="card-top"><strong>학생은 A학생, B학생</strong></p><p class="card-desc">실명을 쓰지 않도록 양식에서 늘 안내합니다.</p></div></article>
+        <article class="card"><div class="card-body"><p class="card-top"><strong>검색되지 않게</strong></p><p class="card-desc">검색 엔진에 노출되지 않도록 막아 두었습니다.</p></div></article>
+        <article class="card"><div class="card-body"><p class="card-top"><strong>내 글은 나만</strong></p><p class="card-desc">자기가 쓴 글만 고치고 지울 수 있습니다.</p></div></article>
+      </div>
+      <aside class="notes">
+        <p>학생 이야기가 오가는 곳이라 가장 신경 쓴 부분입니다. 오늘 화면에서도 멘티 이름과 학생 상황은 모두 가리거나 줄였습니다.</p>
+      </aside>
+    </section>
+
+    <!-- 다른 교과, 다른 학교에서도 -->
+    <section class="scene std flow" id="p4-spread" data-part="4" data-label="다른 학교로">
+      <h2 class="scene-title">다른 교과, 다른 학교에서도</h2>
+      <p class="lead">과학이 아니어도 같은 방식으로 쓸 수 있습니다</p>
+      <ol class="flow-steps">
+        <li><span class="flow-n">1</span><strong>계정 만들기</strong><span class="flow-d">멘토가 세 사람의 계정을 만듭니다</span></li>
+        <li><span class="flow-n">2</span><strong>사례 쓰기</strong><span class="flow-d">만남 사이에 5분씩, 세 칸 양식으로</span></li>
+        <li data-tone="2"><span class="flow-n">3</span><strong>서로 답하기</strong><span class="flow-d">멘토와 멘티 모두 피드백을 남깁니다</span></li>
+        <li data-tone="3"><span class="flow-n">4</span><strong>내려받기</strong><span class="flow-d">기록을 표로 받아 결과보고서에 옮깁니다</span></li>
+      </ol>
+      <ul class="flow-groups present-only">
+        <li style="--span: 1"><strong>시작할 때</strong><span>한 번</span></li>
+        <li style="--span: 2"><strong>멘토링 기간 내내</strong><span>만남과 만남 사이에</span></li>
+        <li style="--span: 1"><strong>마칠 때</strong><span>보고서로 이어집니다</span></li>
+      </ul>
+      <p class="para review-only">카테고리 이름만 바꾸면 다른 교과에서도 쓸 수 있습니다. 기록 내려받기로 사례와 피드백을 표(CSV)로 받을 수 있어, 멘토링 결과보고서를 쓸 때 그대로 옮길 수 있었습니다.</p>
+      <aside class="notes">
+        <p>이번 결과보고서의 사례 정리도 내려받은 표에서 시작했습니다. 기록이 있으니 보고서가 기억이 아니라 자료에서 나왔습니다.</p>
+        <p>(확인: 다른 학교·교과가 쓰려면 어떻게 요청하면 되는지 안내할 내용)</p>
+      </aside>
+    </section>
+
+    <!-- ================= 마무리 ================= -->
+
+    <section class="scene closing" id="closing" data-part="end" data-label="맺음말" data-rail="off">
+      <p class="kicker">오늘 나눈 이야기</p>
+      <div class="closing-main">
+        <h2 class="closing-line" data-bind="talk.closingLine" data-default="기록이 쌓이니,&#10;멘토링이 대화에서&#10;성장 자료가 되었습니다" data-fit="136,80,470"></h2>
+      </div>
+      <ol class="parts-band present-only" data-parts-band="takeaway"></ol>
+      <ul class="closing-list review-only" data-parts-list="takeaway"></ul>
+      <aside class="notes">
+        <p>오늘 드리고 싶은 말은 한 줄입니다. 앱이 아니라 기록이 멘토링을 바꿨습니다. 어떤 도구든, 만남 사이의 고민을 남기는 방법이 있으면 됩니다.</p>
+      </aside>
+    </section>
+
+    <section class="scene std contact" id="contact" data-part="end" data-label="고맙습니다">
+      <div class="contact-body">
+        <h2 class="thanks">고맙습니다</h2>
+        <p class="contact-who">
+          <strong data-bind="talk.speaker"></strong>
+          <span data-hide-empty="talk.org">(<span data-bind="talk.org"></span>)</span>
+        </p>
+        <dl class="contact-list">
+          <div data-hide-empty="talk.contact"><dt>연락처</dt><dd data-bind="talk.contact"></dd></div>
+          <div><dt>이 사이트</dt><dd data-site-address></dd></div>
+        </dl>
+      </div>
+      <div class="site-qr" data-site-qr></div>
+      <aside class="notes">
+        <p>QR로 이 발표를 휴대폰에서 다시 볼 수 있습니다.</p>
+      </aside>
+    </section>
+
+    <!-- 그림 크게 보기 -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="그림 크게 보기" hidden>
+      <img class="lightbox-img" alt="">
+      <p class="lightbox-cap"></p>
+      <button type="button" class="lightbox-prev">이전 장</button>
+      <button type="button" class="lightbox-next">다음 장</button>
+      <button type="button" class="lightbox-close">닫기</button>
+    </div>
+
+    <!-- 인터넷 주소로 발표 모드에 들어온 방문자를 위한 안내 -->
+    <p class="mode-switch" id="mode-switch">방향키 ← → 로 넘깁니다. <a href="?mode=review">스크롤해서 읽기</a></p>
+
+    <!-- 발표 모드: 화면 아래 진행 표시와 발표자 메모 -->
+    <footer class="rail" id="rail" aria-hidden="true">
+      <span class="rail-part" id="rail-part"></span>
+      <span class="rail-track" id="rail-track"></span>
+      <span class="rail-count" id="rail-count"></span>
+    </footer>
+    <div class="notes-panel" id="notes-panel" hidden></div>
+  </main>
+
+  <footer class="review-foot review-only">
+    <a href="?mode=present">발표 모드로 열기</a>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="words.js"></script>
+  <script src="lib/qr.js"></script>
+  <script src="app.js"></script>
+  <script src="extras.js"></script>
+</body>
+</html>
