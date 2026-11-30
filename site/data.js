@@ -16,7 +16,7 @@ window.SITE = {
     org: "거원중학교, 멘토 교사",
     contact: "", // 마지막 장면의 연락처. 비우면 숨김
     closingLine: "", // 맺음말 한 줄. 비우면 index.html 의 data-default 문장
-    siteUrl: "" // 배포한 주소. 비우면 배포된 곳에서 열었을 때 그 주소로 QR을 만듭니다
+    siteUrl: "https://raph-alpaca.github.io/2026-mentoring-sharing/" // 배포한 주소 (마지막 장면 QR)
   },
 
   // 화면에 쓰는 낱말
