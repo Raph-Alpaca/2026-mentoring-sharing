@@ -1083,6 +1083,8 @@ html.present .speaker .dash-list li { font-size: 38px; }
 html.present .speaker .dash-list li::before { background: var(--accent); height: 10px; border-radius: 5px; }
 html.review .speaker-photo { border-color: var(--frame); border-radius: 20px; }
 html.review .speaker-name .sticker { margin-left: 10px; font-size: 15px; }
+/* 마지막 장면의 사이트 주소는 한 줄로 */
+html.present .contact-list dd[data-site-address] { white-space: nowrap; font-size: 32px; }
 /* 맺음말은 줄을 직접 나눈다 (data-default 의 줄바꿈) */
 .closing-line { white-space: pre-line; }
 
