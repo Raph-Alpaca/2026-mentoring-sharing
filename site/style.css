@@ -1082,6 +1082,11 @@ html.present .speaker .dash-list { gap: 26px; }
 html.present .speaker .dash-list li { font-size: 38px; }
 html.present .speaker .dash-list li::before { background: var(--accent); height: 10px; border-radius: 5px; }
 html.review .speaker-photo { border-color: var(--frame); border-radius: 20px; }
+/* 강사 소개 오른쪽 위의 사이트 QR 카드 */
+.speaker-qr-cap { text-align: center; font-weight: 800; color: var(--frame); }
+html.present .speaker-qr { position: absolute; top: 64px; right: 120px; display: flex; flex-direction: column; align-items: center; padding: 22px 26px 20px; }
+html.present .speaker-qr-code { width: 280px; height: 280px; }
+html.present .speaker-qr-cap { margin-top: 12px; font-size: 26px; line-height: 1.35; }
 html.review .speaker-name .sticker { margin-left: 10px; font-size: 15px; }
 /* 마지막 장면: 문의 메일 안내 */
 .contact-ask { font-weight: 700; color: var(--muted); }
